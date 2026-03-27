@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<title>RicettaPanePizza</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f7f7f7;
+}
+header {
+    background: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    border-bottom: 1px solid #ddd;
+}
+.logo {
+    font-size: 22px;
+    font-weight: bold;
+    color: #1e3932;
+}
+.header-right button {
+    background: #1e3932;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+.container {
+    max-width: 700px;
+    margin: 30px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+label, select, input, button {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px;
+}
+button {
+    background: #1e3932;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+.output {
+    margin-top: 15px;
+    padding: 10px;
+    background: #eef;
+    border-radius: 5px;
+}
+.warning { color: red; font-weight: bold; }
+.info { color: #1e3932; font-weight: bold; }
+footer {
+    text-align: center;
+    padding: 15px;
+    margin-top: 20px;
+    color: #777;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">Calcolatore Pane & Pizza</div>
+    <div class="header-right">
+       <div id="google_translate_element"></div>
+    </div>
+</header>
+
+
+
+<div class="container">
+
+<h2>Calcolatore Impasto</h2>
+
+<label>Scelta forno:</label>
+<select id="forno">
+<option value="ariete">Forno per Pizza "Ariete" 400°</option>
+<option value="ventilato">Forno ventilato 250°</option>
+<option value="statico">Forno statico 220°</option>
+</select>
+
+<label>Scelta farina:</label>
+<select id="farina">
+<option value="normale">Normale</option>
+<option value="caputo">Caputo Nuvola</option>
+</select>
+
+<button onclick="primaScelta()">Calcola tipo</button>
+<div class="output" id="output1"></div>
+
+<hr>
+
+<label>Quantità farina (g):</label>
+<input type="number" id="farinaQty">
+
+<label>Tempo per cui deve essere pronto (ore):</label>
+<select id="tempo">
+<option>2</option><option>4</option><option>6</option><option>8</option>
+<option>10</option><option>12</option><option>16</option><option>20</option><option>24</option>
+</select>
+
+<button onclick="calcolaRicetta()">Calcola ricetta</button>
+
+<div class="output" id="output2"></div>
+<div class="output" id="procedimento"></div>
+<div class="output" id="extra"></div>
+
+<hr>
+
+<h3>Calcolatore teglia</h3>
+
+<label>Larghezza teglia (cm):</label>
+<input type="number" id="larghezza">
+
+<label>Lunghezza teglia (cm):</label>
+<input type="number" id="lunghezza">
+
+<button onclick="calcolaTeglia()">Calcola impasto</button>
+<div class="output" id="outputTeglia"></div>
+
+</div>
+
+<footer>
+Calcolatore Pane & Pizza ©2026 by Massimo
+</footer>
+
+<script>
+let tipoImpasto="";
+let tipoForno="";
+
+function primaScelta(){
+    let forno=document.getElementById("forno").value;
+    tipoForno=forno;
+
+    if(forno==="ariete") tipoImpasto="Pizza Napoli";
+    else if(forno==="ventilato") tipoImpasto="Pane aromatizzato / Teglia / Focaccia";
+    else tipoImpasto="Focaccia alta / Pane aromatizzato";
+
+    let farina=document.getElementById("farina").value;
+    let idr=(farina==="caputo")?"60-64%":"50-52%";
+
+    document.getElementById("output1").innerHTML=
+    "<b>Tipo:</b> "+tipoImpasto+"<br><b>Idratazione:</b> "+idr;
+}
+
+function lievitoBase(t){
+    if(t==2)return 2.5;
+    if(t==4)return 2;
+    if(t==6)return 1.5;
+    if(t==8)return 1.2;
+    if(t==10)return 0.8;
+    if(t==12)return 0.4;
+    return 0.3;
+}
+
+function calcolaRicetta(){
+    let farina=parseFloat(document.getElementById("farinaQty").value);
+    let tempo=parseInt(document.getElementById("tempo").value);
+    let tipoFarina=document.getElementById("farina").value;
+
+    if(!farina)return alert("Inserisci farina");
+
+    let warning="";
+    if(tempo<4) warning+="<div class='warning'>Risultato pessimo!</div>";
+    if(tempo>12) warning+="<div class='warning'>Possibile FALLIMENTO (fermentazione)</div>";
+
+    let info="<div class='info'>Temperatura ambiente (22-30°C). In frigo il tempo di lievitazione raddoppia.</div>";
+
+    let idr=(tipoFarina==="caputo")?0.62:0.51;
+
+    let acqua=farina*idr;
+    let sale=farina*0.03;
+    let olio=farina*0.08;
+    let zucchero=farina*0.025;
+
+    let perc=lievitoBase(tempo);
+    let lievitoFresco=farina*perc/100;
+    let lievitoSecco=lievitoFresco/3;
+
+    let totale=farina+acqua+sale+lievitoFresco;
+
+    let extraNapoli="";
+    if(tipoImpasto.includes("Pizza Napoli")){
+        extraNapoli=
+        "<br><b>Numero pizzette da 150g:</b> "+Math.floor(totale/150)+
+        "<br><b>Numero pizze da 160g:</b> "+Math.floor(totale/160)+
+        "<br><b>Tempo Cottura a 400°:</b> (minuti) 3:50 - 4:10";
+    }
+
+    document.getElementById("output2").innerHTML=
+    warning+info+
+    "<br><b>Ricetta:</b><br>"+
+    "1) Farina: "+farina.toFixed(1)+" g<br>"+
+    "2) Lievito fresco: "+lievitoFresco.toFixed(2)+" g<br>"+
+    "2) Lievito secco: "+lievitoSecco.toFixed(2)+" g<br>"+
+    "3) Acqua: "+acqua.toFixed(1)+" g<br>"+
+    "4) Olio: "+olio.toFixed(1)+" g<br>"+
+    "5) Sale: "+sale.toFixed(1)+" g<br>"+
+    "6) Zucchero: "+zucchero.toFixed(1)+" g<br>"+
+    "<br><b>Totale impasto (senza olio e zucchero): "+totale.toFixed(1)+" g</b>"+
+    extraNapoli+
+    "<br><br><i>Zucchero e olio NON servono nella pizza napoletana</i>";
+
+    // Procedimento dettagliato con grammi
+    document.getElementById("procedimento").innerHTML=
+    "<b>Procedimento:</b><br>"+
+    "1) Farina ("+farina.toFixed(1)+" g) + Lievito secco ("+lievitoSecco.toFixed(2)+" g)<br>"+
+    "2) Aggiungi Acqua ("+acqua.toFixed(1)+" g) e Olio ("+olio.toFixed(1)+" g)<br>"+
+    "3) Inserisci Sale ("+sale.toFixed(1)+" g) e Zucchero ("+zucchero.toFixed(1)+" g) se previsto<br>"+
+    "4) Impasta per max 20 minuti<br>"+
+    "5) Se l’impasto risulta appiccicoso, NON aggiungere farina, copri e lascia riposare 5-15 min (ripeti l'operazione ogni volta che succede)<br>"+
+    "6) Lievitazione totale: "+tempo+" h → "+(tempo/2)+" h lievitazione impasto + divisione in panetti +"+(tempo/2)+" h lievitazione panetti<br>"+
+    "7) Per lunghe lievitazioni: prima a temperatura ambiente poi in frigo se necessario";
+
+    // Extra per tipologie diverse
+    let extra="";
+    if(tipoForno==="ventilato"){
+        extra="<b>Pane aromatizzato:</b><br>Aggiungi aromi vari (noci, uvetta) nello step 3) con sale/zucchero<br>"+
+        "Forno 250° ventilato nei primi 15min + Forno a 180° nei restanti 15min<br>Ciotola d'acqua nel forno per umidità (aprire ogni tanto per far uscire l'umidità in eccesso)<br>"+
+        "Esempio: con 550 g farina → 2 baguette<br><br>"+
+        "<b>Pizza al taglio (tipo Ninnino):</b><br>Forno 250° ventilato, i primi 15 minuti al ripiano sotto e successivi 4 minuti sopra; dopo i 15 minuti dividere la pizza a metà, aggiungi la mozzarella, chiudi e reinforna per i 5 minuti finali.<br> Esempio: circa 400g di impasto una teglia";
+    }
+    if(tipoForno==="statico"){
+        extra="<b>Focaccia alta:</b><br>Impasto steso su teglia oleata, olearna o spalmala con sugo<br>"+
+        "Forno statito a 220°, 10 minuti nel ripiano basso + 5 minuti nel ripiano medio<br>Aggiunta di mozzarella nei minuti finali<br> Esempio: 550 g farina → 2 teglie 29x21,5 cm";
+    }
+    document.getElementById("extra").innerHTML=extra;
+}
+
+function calcolaTeglia(){
+    let w=parseFloat(document.getElementById("larghezza").value);
+    let l=parseFloat(document.getElementById("lunghezza").value);
+
+    if(!w||!l)return alert("Inserisci dimensioni");
+
+    let area=w*l;
+    let impasto=area*0.85;
+    let farina=impasto/1.7;
+
+    document.getElementById("outputTeglia").innerHTML=
+    "<i>Superficie:</i> "+area.toFixed(1)+" cm²<br>"+
+    "<b>Impasto necessario:</b> "+impasto.toFixed(1)+" g<br>"+
+    "<b>Farina stimata:</b> "+farina.toFixed(1)+" g<br>"+
+    "<br><b>Esempi utili:</b><br>17.5 × 27 → 400g impasto (Pizza al taglio tipo Ninnino)<br>20 × 21.5 → 500g impasto (Focaccia alta)";
+}
+
+
+
+function lievitoBase(t){
+    if(t==2)return 2.5;
+    if(t==4)return 2;
+    if(t==6)return 1.5;
+    if(t==8)return 1.2;
+    if(t==10)return 0.8;
+    if(t==12)return 0.4;
+    return 0.3;
+}
+</script>
+
+
+<script type="text/javascript">
+function googleTranslateElementInit() {
+  new google.translate.TranslateElement({
+    pageLanguage: 'it',
+    includedLanguages: 'en,de,ru,es,pt,fr,pl,tr,ar',
+    layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+  }, 'google_translate_element');
+}
+</script>
+<script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+
+</body>
+</html>
